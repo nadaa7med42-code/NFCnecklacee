@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Memories — A Special Gift For You</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Great Vibes, Playfair Display & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       إعدادات الألوان والخطوط الأساسية (Theme: Deep Burgundy Silk / نبيتي)
+    ====================================================================== */
+    :root {
+      --burgundy-deep: #2b030b;
+      --burgundy-mid: #4a0715;
+      --burgundy-soft: #6b0f24;
+      --cream: #fdf8f2;
+      --gold: #d4af37;
+      --gold-light: #f3e09f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--burgundy-deep);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-classic {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* =====================================================================
+       خلفية الحرير النبيتي المتحركة (Animated Burgundy Silk)
+    ====================================================================== */
+    .silk-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 110% 70% at 15% 10%, rgba(107, 15, 36, 0.55) 0%, transparent 60%),
+        radial-gradient(ellipse 90% 80% at 85% 90%, rgba(74, 7, 21, 0.72) 0%, transparent 65%),
+        linear-gradient(155deg, #4a0715 0%, #3a0510 38%, #2b030b 72%, #4a0715 100%);
+      overflow: hidden;
+    }
+
+    .silk-wave {
+      position: absolute;
+      inset: -30%;
+      background: repeating-radial-gradient(
+        ellipse at 30% 45%,
+        rgba(255, 225, 220, 0.035) 0px,
+        rgba(20, 1, 5, 0.18) 55px,
+        rgba(107, 15, 36, 0.11) 110px,
+        rgba(255, 220, 210, 0.025) 165px
+      );
+      filter: blur(22px);
+      animation: silkMove 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes silkMove {
+      0% { transform: translate(-3%, -2%) rotate(-2deg) scale(1.02); }
+      100% { transform: translate(3%, 2%) rotate(2deg) scale(1.06); }
+    }
+
+    /* بتلات خفيفة متساقطة في الخلفية */
+    .petals-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      border-radius: 50% 0 50% 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(253, 248, 242, 0.55), rgba(212, 175, 55, 0.18));
+      opacity: 0.45;
+      animation: fallPetal linear infinite;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.45; }
+      85% { opacity: 0.35; }
+      100% {
+        transform: translateY(108vh) translateX(35px) rotate(260deg);
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       إطار الموبايل الرئيسي (Mobile-First Container)
+    ====================================================================== */
+    .phone-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    /* الشاشات الـ 8 */
+    .view-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 2.5rem 0.4rem 2rem;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    .view-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ظهور العناصر بالتدريج داخل الشاشة */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-panel.visible .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .view-panel.visible .reveal-delay-1 { transition-delay: 0.1s; }
+    .view-panel.visible .reveal-delay-2 { transition-delay: 0.22s; }
+    .view-panel.visible .reveal-delay-3 { transition-delay: 0.34s; }
+    .view-panel.visible .reveal-delay-4 { transition-delay: 0.46s; }
+
+    /* زوايا الدانتيل الأبيض الكلاسيكية */
+    .lace-corner {
+      position: fixed;
+      width: 110px;
+      height: 110px;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.25;
+    }
+    .lace-tl { top: 0; left: 0; }
+    .lace-tr { top: 0; right: 0; transform: scaleX(-1); }
+    .lace-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+    .lace-br { bottom: 0; right: 0; transform: scale(-1); }
+
+    /* =====================================================================
+       الأزرار الأنيقة (Pill Buttons)
+    ====================================================================== */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 2.1rem;
+      border-radius: 9999px;
+      background: var(--cream);
+      color: var(--burgundy-mid);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .btn-pill:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-outline {
+      background: rgba(74, 7, 21, 0.62);
+      color: var(--cream);
+      border: 1px solid rgba(253, 248, 242, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-outline:hover {
+      background: rgba(253, 248, 242, 0.16);
+      color: #fff;
+    }
+
+    /* =====================================================================
+       1. الظرف بختم الشمع (Panel 1: Envelope)
+    ====================================================================== */
+    .envelope-wrap {
+      position: relative;
+      width: min(300px, 84vw);
+      height: 200px;
+      margin: 1.5rem auto 2rem;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #fffdf8 0%, #f1e5d1 100%);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.58);
+      overflow: hidden;
+    }
+
+    .envelope-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #f6ecda 0%, #e7d5b8 100%);
+      clip-path: polygon(0 0, 50% 56%, 0 100%);
+      opacity: 0.72;
+    }
+
+    .envelope-body::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #f6ecda 0%, #e2cfa9 100%);
+      clip-path: polygon(100% 0, 50% 56%, 100% 100%);
+      opacity: 0.78;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #fffaf2 0%, #efe2cc 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      filter: drop-shadow(0 5px 8px rgba(74, 7, 21, 0.2));
+      z-index: 4;
+    }
+
+    .envelope-wrap.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal-red {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 47% 53% 48% 52% / 51% 46% 54% 49%;
+      background: radial-gradient(circle at 32% 30%, #a81c2e 0%, #6b0f24 55%, #3d030a 100%);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      font-size: 20px;
+      transition: transform 0.5s ease, opacity 0.45s ease;
+    }
+
+    .envelope-wrap.opened .wax-seal-red {
+      transform: translate(-50%, -50%) scale(0.55);
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       2. التقويم المصغر (Panel 2: Calendar)
+    ====================================================================== */
+    .calendar-card {
+      width: min(272px, 82vw);
+      background: rgba(253, 248, 242, 0.97);
+      color: var(--burgundy-mid);
+      border-radius: 16px;
+      padding: 1.15rem 1rem 1.3rem;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      margin: 1.25rem auto 1.65rem;
+    }
+
+    .calendar-ring {
+      width: 10px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #f3e09f, #b89122);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.65), 0 2px 5px rgba(0, 0, 0, 0.3);
+      margin-top: -22px;
+    }
+
+    .heart-pulse {
+      animation: pulseGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(155, 17, 36, 0.5)); }
+      50% { transform: scale(1.22); filter: drop-shadow(0 0 12px rgba(220, 38, 68, 0.9)); }
+    }
+
+    /* =====================================================================
+       3. شريط الفيلم (Panel 3: Film Strip)
+    ====================================================================== */
+    .film-strip {
+      position: relative;
+      background: #141213;
+      padding: 18px 22px;
+      border-radius: 8px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68);
+      transform: rotate(-3deg);
+      max-width: 280px;
+      width: 100%;
+      margin: 1rem auto 1.85rem;
+      border-left: 14px dashed rgba(253, 248, 242, 0.28);
+      border-right: 14px dashed rgba(253, 248, 242, 0.28);
+    }
+
+    .film-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #2b030b;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+    }
+
+    .film-frame:last-child {
+      margin-bottom: 0;
+    }
+
+    .film-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.06) sepia(0.1);
+      display: block;
+    }
+
+    /* =====================================================================
+       4. قائمة الهدايا الثلاث (Panel 4: 3-Gift Hub)
+    ====================================================================== */
+    .gift-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 1.05rem 0.45rem;
+      border-radius: 16px;
+      background: rgba(253, 248, 242, 0.08);
+      border: 1px solid rgba(253, 248, 242, 0.2);
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: transform 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+    }
+
+    .gift-tile:hover, .gift-tile:active {
+      transform: translateY(-4px) scale(1.03);
+      background: rgba(253, 248, 242, 0.16);
+      border-color: var(--gold);
+    }
+
+    /* =====================================================================
+       5. أسطوانة الفينيل والـ Equalizer (Panel 5: Our Song)
+    ====================================================================== */
+    .vinyl-btn {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      margin: 0 auto 1.25rem;
+      border: none;
+      padding: 0;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #141414 0px,
+          #141414 2px,
+          #242424 3px,
+          #0d0d0d 4px
+        );
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: spinDisc 9s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-btn.playing {
+      animation-play-state: running;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+      margin-bottom: 1rem;
+    }
+
+    .eq-bar {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--gold-light);
+      transition: height 0.2s ease;
+    }
+
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.05s infinite; }
+    .eq-bars.playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s ease-in-out 0.2s infinite; }
+    .eq-bars.playing .eq-bar:nth-child(5) { animation: eqBounce 0.75s ease-in-out 0.1s infinite; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 22px; }
+    }
+
+    /* =====================================================================
+       6. بطاقة الرسالة (Panel 6: A Letter For You)
+    ====================================================================== */
+    .letter-paper {
+      width: 100%;
+      background: linear-gradient(175deg, #fffaf4 0%, #f5e9de 100%);
+      color: var(--burgundy-mid);
+      padding: 2rem 1.45rem;
+      border-radius: 12px;
+      border: 3px double rgba(212, 175, 55, 0.65);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.52);
+      text-align: center;
+    }
+
+    /* =====================================================================
+       7. الإطارات الذهبية لمعرض الصور (Panel 7: Our Captured Moments)
+    ====================================================================== */
+    .gold-frame {
+      padding: 6px;
+      background: linear-gradient(135deg, #f3e09f 0%, #b88f28 40%, #edd07a 70%, #8e6718 100%);
+      border-radius: 6px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .gold-frame:hover {
+      transform: scale(1.04);
+    }
+
+    .gold-frame-inner {
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #2b030b;
+      border: 2px solid #5a3c0c;
+      position: relative;
+      border-radius: 2px;
+    }
+
+    .gold-frame-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem;
+      background: radial-gradient(circle, #6b0f24, #2b030b);
+      color: rgba(253, 248, 242, 0.88);
+      font-size: 0.68rem;
+      text-align: center;
+    }
+
+    /* =====================================================================
+       8. بطاقة البولارويد الختامية (Panel 8: Final Card)
+    ====================================================================== */
+    .polaroid-card {
+      background: #fffdf9;
+      color: var(--burgundy-mid);
+      padding: 0.9rem 0.9rem 1.85rem;
+      border-radius: 4px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.58);
+      transform: rotate(2deg);
+      max-width: 248px;
+      width: 100%;
+      margin: 0 auto 1.4rem;
+    }
+
+    .polaroid-img-box {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #2b030b;
+      position: relative;
+    }
+
+    .polaroid-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* الزر العائم للموسيقى */
+    .floating-audio-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(43, 3, 11, 0.82);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .floating-audio-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* نافذة تكبير الصور (Lightbox) */
+    .lightbox-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(18, 1, 4, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox-modal.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    =========================================================================
+    تعليمات الرفع على GitHub Pages (مهم جداً):
+    1. ارفعي هذا الملف (index.html) داخل المستودع (Repository) على GitHub.
+    2. ضعي ملف الأغنية بصيغة MP3 في نفس الفولدر بجانب index.html وسمّيه:
+       maaya.mp3
+    3. ضعي صورك الـ 9 في نفس الفولدر بجانب index.html وسمّيها:
+       photo1.jpg , photo2.jpg , photo3.jpg , photo4.jpg , photo5.jpg ,
+       photo6.jpg , photo7.jpg , photo8.jpg , photo9.jpg
+    4. بعد تفعيل GitHub Pages من Settings > Pages، انسخي رابط الموقع
+       وضعيه على شريحة الـ NFC في السلسلة.
+    5. لتعديل التاريخ: ابحثي عن التعليق "Editable Date".
+    6. لتعديل نص الرسالة: ابحثي عن التعليق "Editable Letter".
+    =========================================================================
+  -->
+
+  <!-- عنصر الصوت المباشر للأغنية داخل الصفحة (بدون أي روابط خارجية) -->
+  <audio id="bgMusic" src="maaya.mp3" loop preload="auto"></audio>
+
+  <!-- خلفية الحرير النبيتي المتحركة -->
+  <div class="silk-backdrop" aria-hidden="true">
+    <div class="silk-wave"></div>
+  </div>
+
+  <!-- طبقة البتلات الخفيفة -->
+  <div class="petals-layer" id="petalsLayer" aria-hidden="true"></div>
+
+  <!-- زوايا الدانتيل الأبيض الكلاسيكية -->
+  <svg class="lace-corner lace-tl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M0 0 H100 C85 18 68 20 55 38 C42 56 32 58 20 75 C10 90 8 98 0 105 Z" fill="#fdf8f2" opacity="0.22"/>
+    <path d="M0 0 H88 C72 16 58 18 46 34 C34 50 24 52 14 66" stroke="#fdf8f2" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="22" cy="22" r="9" stroke="#fdf8f2" stroke-width="1.2"/>
+    <circle cx="48" cy="14" r="5" fill="#fdf8f2" opacity="0.7"/>
+    <circle cx="14" cy="48" r="5" fill="#fdf8f2" opacity="0.7"/>
+  </svg>
+  <svg class="lace-corner lace-tr" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M0 0 H100 C85 18 68 20 55 38 C42 56 32 58 20 75 C10 90 8 98 0 105 Z" fill="#fdf8f2" opacity="0.22"/>
+    <path d="M0 0 H88 C72 16 58 18 46 34 C34 50 24 52 14 66" stroke="#fdf8f2" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="22" cy="22" r="9" stroke="#fdf8f2" stroke-width="1.2"/>
+    <circle cx="48" cy="14" r="5" fill="#fdf8f2" opacity="0.7"/>
+    <circle cx="14" cy="48" r="5" fill="#fdf8f2" opacity="0.7"/>
+  </svg>
+  <svg class="lace-corner lace-bl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M0 0 H100 C85 18 68 20 55 38 C42 56 32 58 20 75 C10 90 8 98 0 105 Z" fill="#fdf8f2" opacity="0.22"/>
+    <path d="M0 0 H88 C72 16 58 18 46 34 C34 50 24 52 14 66" stroke="#fdf8f2" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="22" cy="22" r="9" stroke="#fdf8f2" stroke-width="1.2"/>
+  </svg>
+  <svg class="lace-corner lace-br" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M0 0 H100 C85 18 68 20 55 38 C42 56 32 58 20 75 C10 90 8 98 0 105 Z" fill="#fdf8f2" opacity="0.22"/>
+    <path d="M0 0 H88 C72 16 58 18 46 34 C34 50 24 52 14 66" stroke="#fdf8f2" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="22" cy="22" r="9" stroke="#fdf8f2" stroke-width="1.2"/>
+  </svg>
+
+  <!-- زر تشغيل/إيقاف الأغنية العائم أعلى يمين الشاشة -->
+  <button id="floatingMusicBtn" class="floating-audio-btn" type="button" aria-label="Toggle music">
+    <span id="floatingMusicIcon">▶</span>
+    <span>Our Song</span>
+  </button>
+
+  <!-- حاوية الموبايل الرئيسية -->
+  <main class="phone-shell">
+
+    <!-- =====================================================
+         PANEL 1: ENVELOPE / INTRO SCREEN
+    ====================================================== -->
+    <section id="view-1" class="view-panel active visible">
+      <h1 class="reveal-item reveal-delay-1 font-script text-6xl text-[#fdf8f2] drop-shadow-lg mb-2">
+        Memories
+      </h1>
+      <p class="reveal-item reveal-delay-2 text-xs tracking-[0.2em] text-[#f3e09f] uppercase mb-3">
+        A special gift just for you
+      </p>
+
+      <div id="coverEnvelope" class="reveal-item reveal-delay-3 envelope-wrap" role="button" tabindex="0" aria-label="Tap to Open">
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal-red">♥</div>
+      </div>
+
+      <button id="openCoverBtn" class="reveal-item reveal-delay-4 btn-pill" type="button">
+        Tap to Open
+      </button>
+    </section>
+
+    <!-- =====================================================
+         PANEL 2: CALENDAR (Editable Date)
+    ====================================================== -->
+    <section id="view-2" class="view-panel">
+      <p class="reveal-item reveal-delay-1 font-classic italic text-xl text-[#fdf8f2] mb-1">
+        On this day, we made it official
+      </p>
+      <p class="reveal-item reveal-delay-2 text-xs text-[#f3e09f]/90 tracking-wider uppercase mb-2">
+        The day our story began
+      </p>
+
+      <!-- Editable Date: change month, year, and highlighted day below -->
+      <div class="reveal-item reveal-delay-3 calendar-card">
+        <div class="flex justify-around mb-2">
+          <div class="calendar-ring"></div>
+          <div class="calendar-ring"></div>
+          <div class="calendar-ring"></div>
+        </div>
+        <p class="font-classic font-bold text-lg text-[#4a0715] tracking-wider uppercase">
+          February 2026
+        </p>
+        <div class="w-16 h-[1px] bg-[#d4af37] mx-auto my-2"></div>
+        <div class="grid grid-cols-7 gap-1 text-[11px] font-semibold text-[#8a6a43] mb-1.5">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-xs font-medium text-[#4a0715]">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+          <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+          <span class="relative flex items-center justify-center font-bold text-white">
+            <span class="heart-pulse absolute text-2xl text-[#9b1124] leading-none">♥</span>
+            <span class="relative z-10 text-[10px]">14</span>
+          </span>
+          <span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span>
+          <span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span>
+        </div>
+      </div>
+
+      <button class="reveal-item reveal-delay-4 btn-pill" type="button" data-go="3">
+        Next
+      </button>
+    </section>
+
+    <!-- =====================================================
+         PANEL 3: FILMSTRIP MEMORIES
+    ====================================================== -->
+    <section id="view-3" class="view-panel">
+      <p class="reveal-item reveal-delay-1 font-classic italic text-xl text-[#fdf8f2] mb-1">
+        Since then, we've made so many memories
+      </p>
+      <p class="reveal-item reveal-delay-2 text-xs text-[#f3e09f]/90 mb-3">
+        Every moment with you is my favorite
+      </p>
+
+      <div class="reveal-item reveal-delay-3 film-strip">
+        <div class="film-frame">
+          <img src="photo1.jpg" alt="Memory 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="photo-fallback" style="display:none;"><span>♥</span><span class="mt-1">photo1.jpg</span></div>
+        </div>
+        <div class="film-frame">
+          <img src="photo2.jpg" alt="Memory 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="photo-fallback" style="display:none;"><span>♥</span><span class="mt-1">photo2.jpg</span></div>
+        </div>
+        <div class="film-frame">
+          <img src="photo3.jpg" alt="Memory 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="photo-fallback" style="display:none;"><span>♥</span><span class="mt-1">photo3.jpg</span></div>
+        </div>
+      </div>
+
+      <button class="reveal-item reveal-delay-4 btn-pill" type="button" data-go="4">
+        Next
+      </button>
+    </section>
+
+    <!-- =====================================================
+         PANEL 4: 3-GIFT HUB
+    ====================================================== -->
+    <section id="view-4" class="view-panel">
+      <p class="reveal-item reveal-delay-1 font-classic italic text-2xl text-[#fdf8f2] mb-2">
+        I prepared 3 gifts for you
+      </p>
+      <p class="reveal-item reveal-delay-2 text-xs text-[#f3e09f]/90 mb-6 px-2">
+        Tap any keepsake below and come back anytime
+      </p>
+
+      <div class="reveal-item reveal-delay-3 grid grid-cols-3 gap-2.5 w-full mb-8">
+        <!-- 1. Vinyl -> Our Song -->
+        <button class="gift-tile" type="button" data-go="5">
+          <div class="w-14 h-14 rounded-full bg-[#111] border-2 border-[#d4af37]/70 flex items-center justify-center shadow-lg">
+            <div class="w-5 h-5 rounded-full bg-[#6b0f24] border-2 border-[#fdf8f2]"></div>
+          </div>
+          <span class="text-[11px] font-semibold text-[#fdf8f2] leading-tight">Our Song</span>
+        </button>
+
+        <!-- 2. Bouquet -> A Letter For You -->
+        <button class="gift-tile" type="button" data-go="6">
+          <div class="w-14 h-14 rounded-full bg-[#fdf8f2]/15 border border-[#fdf8f2]/35 flex items-center justify-center text-2xl shadow-lg">
+            💐
+          </div>
+          <span class="text-[11px] font-semibold text-[#fdf8f2] leading-tight">A Letter For You</span>
+        </button>
+
+        <!-- 3. Camera -> Our Captured Moments -->
+        <button class="gift-tile" type="button" data-go="7">
+          <div class="w-14 h-14 rounded-full bg-[#fdf8f2]/15 border border-[#fdf8f2]/35 flex items-center justify-center text-2xl shadow-lg">
+            📷
+          </div>
+          <span class="text-[11px] font-semibold text-[#fdf8f2] leading-tight">Our Captured Moments</span>
+        </button>
+      </div>
+
+      <button class="reveal-item reveal-delay-4 btn-pill" type="button" data-go="8">
+        Done
+      </button>
+    </section>
+
+    <!-- =====================================================
+         PANEL 5: MUSIC PLAYER ("Our Song" / "For You")
+    ====================================================== -->
+    <section id="view-5" class="view-panel">
+      <div class="reveal-item reveal-delay-1 w-full rounded-2xl bg-[#2b030b]/82 border border-[#d4af37]/55 p-6 shadow-2xl backdrop-blur-md">
+        <h2 class="font-script text-5xl text-[#fdf8f2] leading-tight">
+          Our Song
+        </h2>
+        <p class="text-xs tracking-[0.26em] uppercase text-[#f3e09f] mt-1 mb-5">
+          For You
+        </p>
+
+        <!-- Spinning Vinyl Record Play/Pause Button -->
+        <button id="vinylBtn" class="vinyl-btn" type="button" aria-label="Play or pause song">
+          <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-[#fdf8f2] bg-[#6b0f24] flex items-center justify-center relative">
+            <img src="photo1.jpg" alt="Song Cover" class="w-full h-full object-cover" onerror="this.style.display='none';" />
+            <div class="absolute w-7 h-7 rounded-full bg-[#2b030b]/85 border border-[#f3e09f] flex items-center justify-center text-[#fdf8f2] text-xs">
+              <span id="vinylIcon">▶</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Animated Equalizer Bars -->
+        <div id="eqBars" class="eq-bars" aria-hidden="true">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full mb-5">
+          <div id="progressBarWrap" class="w-full h-1.5 bg-[#fdf8f2]/20 rounded-full overflow-hidden cursor-pointer">
+            <div id="audioProgress" class="h-full bg-[#d4af37] w-0 transition-all duration-150"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-[#fdf8f2]/70 mt-1.5 font-mono">
+            <span id="timeCurrent">0:00</span>
+            <span id="timeTotal">0:00</span>
+          </div>
+        </div>
+
+        <!-- Player Controls -->
+        <div class="flex items-center justify-center gap-6 mb-4">
+          <button id="rewindBtn" class="text-[#fdf8f2]/85 hover:text-[#f3e09f] p-2 text-lg" type="button" aria-label="Rewind 10 seconds">
+            ⏮
+          </button>
+          <button id="playPauseBtn" class="w-14 h-14 rounded-full bg-[#fdf8f2] text-[#4a0715] text-xl flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition" type="button" aria-label="Play or Pause">
+            ▶
+          </button>
+          <button id="forwardBtn" class="text-[#fdf8f2]/85 hover:text-[#f3e09f] p-2 text-lg" type="button" aria-label="Forward 10 seconds">
+            ⏭
+          </button>
+        </div>
+
+        <!-- Helpful notice if maaya.mp3 is missing during preview -->
+        <p id="audioHint" class="text-[11px] text-[#f3e09f]/85 mb-4 hidden">
+          Place <strong>maaya.mp3</strong> in the same folder as <strong>index.html</strong> to play the song here.
+        </p>
+
+        <button class="btn-pill btn-outline mt-2" type="button" data-go="4">
+          Back
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PANEL 6: LETTER SCREEN ("A Letter For You")
+    ====================================================== -->
+    <section id="view-6" class="view-panel">
+      <div class="reveal-item reveal-delay-1 letter-paper mb-6">
+        <h2 class="font-script text-5xl text-[#4a0715] mb-4">
+          A Letter For You
+        </h2>
+
+        <!-- Editable Letter: personalize this message anytime -->
+        <p class="text-xs sm:text-sm leading-7 text-[#4a0715]/90 mb-4">
+          From the moment our paths first crossed, everything else seemed to fade into the background. A simple moment turned into a story that feels effortless, warm, and meant to be.
+        </p>
+        <p class="text-xs sm:text-sm leading-7 text-[#4a0715]/90 mb-4">
+          Since that day, my love for you has only grown deeper and more certain. You have become my favorite part of every single day, bringing a warmth to my life I never knew I was missing.
+        </p>
+        <p class="font-script text-3xl text-[#6b0f24] mt-3">
+          Forever Yours ♥
+        </p>
+      </div>
+
+      <button class="reveal-item reveal-delay-2 btn-pill btn-outline" type="button" data-go="4">
+        Back
+      </button>
+    </section>
+
+    <!-- =====================================================
+         PANEL 7: GOLDEN-FRAMED 9-PHOTO GALLERY ("Our Captured Moments")
+    ====================================================== -->
+    <section id="view-7" class="view-panel">
+      <h2 class="reveal-item reveal-delay-1 font-script text-5xl text-[#fdf8f2] mb-1">
+        Our Captured Moments
+      </h2>
+      <p class="reveal-item reveal-delay-2 text-xs text-[#f3e09f] mb-5">
+        Tap any photo to zoom in
+      </p>
+
+      <div class="reveal-item reveal-delay-3 grid grid-cols-3 gap-2.5 w-full mb-7" id="galleryGrid">
+        <div class="gold-frame" data-src="photo1.jpg" data-caption="Moment #1">
+          <div class="gold-frame-inner">
+            <img src="photo1.jpg" alt="Photo 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo1.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo2.jpg" data-caption="Moment #2">
+          <div class="gold-frame-inner">
+            <img src="photo2.jpg" alt="Photo 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo2.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo3.jpg" data-caption="Moment #3">
+          <div class="gold-frame-inner">
+            <img src="photo3.jpg" alt="Photo 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo3.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo4.jpg" data-caption="Moment #4">
+          <div class="gold-frame-inner">
+            <img src="photo4.jpg" alt="Photo 4" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo4.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo5.jpg" data-caption="Moment #5">
+          <div class="gold-frame-inner">
+            <img src="photo5.jpg" alt="Photo 5" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo5.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo6.jpg" data-caption="Moment #6">
+          <div class="gold-frame-inner">
+            <img src="photo6.jpg" alt="Photo 6" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo6.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo7.jpg" data-caption="Moment #7">
+          <div class="gold-frame-inner">
+            <img src="photo7.jpg" alt="Photo 7" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo7.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo8.jpg" data-caption="Moment #8">
+          <div class="gold-frame-inner">
+            <img src="photo8.jpg" alt="Photo 8" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo8.jpg</span></div>
+          </div>
+        </div>
+        <div class="gold-frame" data-src="photo9.jpg" data-caption="Moment #9">
+          <div class="gold-frame-inner">
+            <img src="photo9.jpg" alt="Photo 9" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-fallback" style="display:none;"><span>♥</span><span class="text-[10px]">photo9.jpg</span></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="reveal-item reveal-delay-4 btn-pill btn-outline" type="button" data-go="4">
+        Back
+      </button>
+    </section>
+
+    <!-- =====================================================
+         PANEL 8: FINAL POLAROID CLOSING CARD
+    ====================================================== -->
+    <section id="view-8" class="view-panel">
+      <div class="reveal-item reveal-delay-1 polaroid-card">
+        <div class="polaroid-img-box">
+          <img src="photo1.jpg" alt="To My Dearest" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="photo-fallback" style="display:none;"><span>♥</span><span class="mt-1">photo1.jpg</span></div>
+        </div>
+        <p class="font-script text-3xl text-[#4a0715] mt-3">
+          To my dearest,
+        </p>
+        <p class="text-[11px] leading-relaxed text-[#4a0715]/85 mt-1">
+          My love for you is timeless and undying. I cannot wait to create countless new memories by your side.
+        </p>
+      </div>
+
+      <div class="reveal-item reveal-delay-2 flex items-center justify-center gap-3 mt-2">
+        <button class="btn-pill btn-outline" type="button" data-go="4">
+          Back
+        </button>
+        <button id="replayBtn" class="btn-pill" type="button">
+          Done
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة تكبير الصور (Lightbox) -->
+  <div id="lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div class="relative max-w-sm w-full flex flex-col items-center">
+      <img id="lightboxImg" src="" alt="Preview" class="w-full max-h-[72vh] object-contain rounded-lg border-2 border-[#d4af37] shadow-2xl" />
+      <p id="lightboxCaption" class="text-sm text-[#f3e09f] mt-3"></p>
+      <button id="closeLightboxBtn" class="btn-pill mt-4" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       أكواد الجافاسكريبت للتنقل وتشغيل الأغنية وتكبير الصور
+  ====================================================================== -->
+  <script>
+    (function () {
+      const views = document.querySelectorAll('.view-panel');
+      const coverEnvelope = document.getElementById('coverEnvelope');
+      const openCoverBtn = document.getElementById('openCoverBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      // عناصر مشغل الأغنية
+      const bgMusic = document.getElementById('bgMusic');
+      const vinylBtn = document.getElementById('vinylBtn');
+      const vinylIcon = document.getElementById('vinylIcon');
+      const eqBars = document.getElementById('eqBars');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const rewindBtn = document.getElementById('rewindBtn');
+      const forwardBtn = document.getElementById('forwardBtn');
+      const audioProgress = document.getElementById('audioProgress');
+      const progressBarWrap = document.getElementById('progressBarWrap');
+      const timeCurrent = document.getElementById('timeCurrent');
+      const timeTotal = document.getElementById('timeTotal');
+      const audioHint = document.getElementById('audioHint');
+      const floatingMusicBtn = document.getElementById('floatingMusicBtn');
+      const floatingMusicIcon = document.getElementById('floatingMusicIcon');
+
+      // توليد البتلات المتساقطة
+      const petalsLayer = document.getElementById('petalsLayer');
+      for (let i = 0; i < 16; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = 6 + Math.random() * 10;
+        petal.style.width = size + 'px';
+        petal.style.height = size + 'px';
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.animationDuration = 11 + Math.random() * 14 + 's';
+        petal.style.animationDelay = Math.random() * 10 + 's';
+        petalsLayer.appendChild(petal);
+      }
+
+      // التنقل السلس بين الشاشات
+      function showView(viewNum) {
+        views.forEach((v) => {
+          v.classList.remove('visible');
+          setTimeout(() => v.classList.remove('active'), 240);
+        });
+
+        const target = document.getElementById('view-' + viewNum);
+        if (!target) return;
+
+        setTimeout(() => {
+          target.classList.add('active');
+          requestAnimationFrame(() => {
+            target.classList.add('visible');
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 260);
+      }
+
+      document.querySelectorAll('[data-go]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          showView(btn.getAttribute('data-go'));
+        });
+      });
+
+      // فتح الظرف الأول
+      function openFirstEnvelope() {
+        coverEnvelope.classList.add('opened');
+        setTimeout(() => showView(2), 750);
+      }
+      coverEnvelope.addEventListener('click', openFirstEnvelope);
+      openCoverBtn.addEventListener('click', openFirstEnvelope);
+
+      // الرجوع للظرف الأول
+      replayBtn.addEventListener('click', () => {
+        coverEnvelope.classList.remove('opened');
+        showView(1);
+      });
+
+      // تنسيق الوقت
+      function formatTime(sec) {
+        if (!sec || isNaN(sec)) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function updateAudioUI(isPlaying) {
+        if (isPlaying) {
+          vinylBtn.classList.add('playing');
+          eqBars.classList.add('playing');
+          vinylIcon.textContent = '⏸';
+          playPauseBtn.textContent = '⏸';
+          floatingMusicIcon.textContent = '⏸';
+        } else {
+          vinylBtn.classList.remove('playing');
+          eqBars.classList.remove('playing');
+          vinylIcon.textContent = '▶';
+          playPauseBtn.textContent = '▶';
+          floatingMusicIcon.textContent = '▶';
+        }
+      }
+
+      function toggleAudio() {
+        if (bgMusic.paused) {
+          const playPromise = bgMusic.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(() => {
+                audioHint.classList.add('hidden');
+                updateAudioUI(true);
+              })
+              .catch(() => {
+                audioHint.classList.remove('hidden');
+                updateAudioUI(false);
+              });
+          }
+        } else {
+          bgMusic.pause();
+          updateAudioUI(false);
+        }
+      }
+
+      vinylBtn.addEventListener('click', toggleAudio);
+      playPauseBtn.addEventListener('click', toggleAudio);
+      floatingMusicBtn.addEventListener('click', toggleAudio);
+
+      rewindBtn.addEventListener('click', () => {
+        bgMusic.currentTime = Math.max(0, bgMusic.currentTime - 10);
+      });
+
+      forwardBtn.addEventListener('click', () => {
+        if (bgMusic.duration) {
+          bgMusic.currentTime = Math.min(bgMusic.duration, bgMusic.currentTime + 10);
+        }
+      });
+
+      bgMusic.addEventListener('timeupdate', () => {
+        if (bgMusic.duration) {
+          const pct = (bgMusic.currentTime / bgMusic.duration) * 100;
+          audioProgress.style.width = pct + '%';
+          timeCurrent.textContent = formatTime(bgMusic.currentTime);
+          timeTotal.textContent = formatTime(bgMusic.duration);
+        }
+      });
+
+      progressBarWrap.addEventListener('click', (e) => {
+        if (!bgMusic.duration) return;
+        const rect = progressBarWrap.getBoundingClientRect();
+        const pct = (e.clientX - rect.left) / rect.width;
+        bgMusic.currentTime = pct * bgMusic.duration;
+      });
+
+      // تكبير الصور (Lightbox)
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+
+      document.querySelectorAll('.gold-frame').forEach((frame) => {
+        frame.addEventListener('click', () => {
+          const src = frame.getAttribute('data-src');
+          const caption = frame.getAttribute('data-caption');
+          lightboxImg.src = src;
+          lightboxCaption.textContent = caption;
+          lightbox.classList.add('open');
+        });
+      });
+
+      closeLightboxBtn.addEventListener('click', () => lightbox.classList.remove('open'));
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) lightbox.classList.remove('open');
+      });
+    })();
+  </script>
+</body>
+</html>
